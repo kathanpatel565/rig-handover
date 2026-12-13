@@ -15,6 +15,11 @@ const NORMAL = [
   line('2026-10-28T03:00:00+01:00', 'mid-report', 'ok', null),
 ].join('\n');
 
+const FAIL_THEN_OK = [
+  line('2026-10-25T02:00:00+01:00', 'flaky-job', 'fail', 'dana', 'boom'),
+  line('2026-10-25T02:10:00+01:00', 'flaky-job', 'ok', 'dana'),
+].join('\n');
+
 const BAD = [line('2026-10-27T02:00:00+01:00', 'only-job', 'ok', 'dana'), 'not json at all'].join('\n');
 
 let runsDir: string;
@@ -23,6 +28,7 @@ let app: ReturnType<typeof createApp>;
 beforeAll(() => {
   runsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rig-digest-'));
   fs.writeFileSync(path.join(runsDir, '2026-10-28.jsonl'), `${NORMAL}\n`);
+  fs.writeFileSync(path.join(runsDir, '2026-10-25.jsonl'), `${FAIL_THEN_OK}\n`);
   fs.writeFileSync(path.join(runsDir, '2026-10-26.jsonl'), '');
   fs.writeFileSync(path.join(runsDir, '2026-10-27.jsonl'), `${BAD}\n`);
   app = createApp({ adapter: 'shim', installed: '2026-10-29T14:06:00+01:00', beatEverySeconds: 60, runsDir });
@@ -40,6 +46,11 @@ describe('digest page', () => {
     expect(html).toContain('digest · 2026-10-28');
     expect(html).toContain('alpha-backup');
     expect(html).toContain('disk full');
+  });
+
+  it('marks a job that failed and then passed', async () => {
+    const html = await (await app.request('/digest/2026-10-25')).text();
+    expect(html).toMatch(/<tr class="warn"><td>flaky-job<\/td>/);
   });
 
   it('404s for a night with no file', async () => {

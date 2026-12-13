@@ -63,6 +63,7 @@ export const readNight: ReadNight = (runsDir, night) => {
       owner: last.owner,
       runs: sorted.length,
       retries: sorted.filter((e) => e.status === 'retry').length,
+      fails: sorted.filter((e) => e.status === 'fail').length,
       lastStatus: last.status,
       lastError: [...sorted].reverse().find((e) => e.error !== null)?.error ?? null,
       firstAt: first.at,

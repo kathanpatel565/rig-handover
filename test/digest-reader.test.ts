@@ -33,6 +33,7 @@ describe('readNight', () => {
 
   it('summarises notes/backup and digest/render', () => {
     expect(night?.rows.find((r) => r.job === 'notes/backup')).toMatchObject({
+      fails: 1,
       lastStatus: 'fail',
       lastError: 'quota exceeded',
     });
@@ -59,6 +60,15 @@ describe('readNight', () => {
     const n = readNight(dir, '2026-01-01');
     expect(n?.badLines).toBe(1);
     expect(n?.rows).toHaveLength(1);
+  });
+
+  it('counts a fail followed by an ok', () => {
+    const dir = tempRuns({
+      '2026-01-01.jsonl':
+        '{"at":"2026-01-01T01:00:00+01:00","job":"a","status":"fail","owner":null,"error":"boom"}\n' +
+        '{"at":"2026-01-01T02:00:00+01:00","job":"a","status":"ok","owner":null}\n',
+    });
+    expect(readNight(dir, '2026-01-01')?.rows[0]).toMatchObject({ runs: 2, fails: 1, lastStatus: 'ok' });
   });
 
   it('orders lines by time, not by file order', () => {
