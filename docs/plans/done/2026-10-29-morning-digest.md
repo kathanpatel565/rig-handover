@@ -1,8 +1,9 @@
 ---
 plan: morning-digest
-status: ready
+status: done
 owner: rook
 opened: 2026-10-29
+closed: 2026-12-12
 ---
 
 # Morning digest
@@ -77,3 +78,18 @@ page again with `LANE_MARKER` unset (the banner reads "no marker set") and uploa
 link. Move this plan to `docs/plans/done/` with its issue list.
 
 Done when: the preview link no longer shows the lane marker.
+
+## Issues
+
+| # | Issue | Blocked by | Worker | Closed |
+|---|-------|-----------|--------|--------|
+| 1 | Run log reader | — | claude-code · opus-5.5 · default | 2026-12-12 |
+| 2 | Digest page: GET /digest/:night | #1 | claude-code · sonnet-5.5 · default | 2026-12-12 |
+| 3 | Digest JSON: GET /api/digest/:night | #1 | claude-code · sonnet-5.5 · default | 2026-12-12 |
+| 4 | Board links each night to its digest | #1 | claude-code · sonnet-5.5 · default | 2026-12-12 |
+| 5 | Route tests for the digest page and JSON | #1 | claude-code · sonnet-5.5 · default | 2026-12-12 |
+| 6 | Preview for review | #2, #3, #4, #5 | claude-code · opus-5.5 · default | 2026-12-12 |
+| 7 | Clean up: take the marker off the preview, move the plan to done | #6 | claude-code · opus-5.5 · default | 2026-12-12 |
+| 8 | Mark and count any fail, not only the last status | — | claude-code · opus-5.5 · default | 2026-12-12 |
+
+#8 came from review of #2 and #4, not from the plan. #6 and #7 were reopened once: the clean-up first ran before the reviewer had looked.
